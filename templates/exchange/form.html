@@ -1,0 +1,4 @@
+{% extends "exchange/base.html" %}
+{% block content %}
+<section class="card narrow"><h1>{{ title }}</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button>Save and generate draft</button></form></section>
+{% endblock %}

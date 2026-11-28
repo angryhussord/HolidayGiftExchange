@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Holiday Gift Exchange{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'exchange/style.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark" aria-hidden="true">H</span> Holiday Gift Exchange</a>
+    {% if current_member %}
+    <nav aria-label="Main navigation">
+      <a href="{% url 'dashboard' %}">Exchanges</a>
+      <a href="{% url 'lists' %}">My wish lists</a>
+      {% if current_member.is_organizer %}
+      <a href="{% url 'family' %}">Family</a>
+      <a href="{% url 'rules' %}">Rules</a>
+      <a href="{% url 'history' %}">Change log</a>
+      {% endif %}
+    </nav>
+    <div class="account">
+      <span>{{ current_member.name }}</span>
+      <a href="{% url 'password_change' %}">Password</a>
+      <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="text-button">Sign out</button></form>
+    </div>
+    {% endif %}
+  </header>
+  <main>
+    {% if messages %}
+    <div class="messages" role="status" aria-live="polite">
+      {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>A little less planning. A little more holiday magic.<br>Private family space &middot; No wish-list scraping or purchases</footer>
+</body>
+</html>

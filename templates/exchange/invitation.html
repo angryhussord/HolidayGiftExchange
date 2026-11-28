@@ -1,0 +1,10 @@
+{% extends "exchange/base.html" %}
+{% block content %}
+<section class="card narrow"><p class="eyebrow">A seat at the table</p><h1>Invite {{ invited_member.name }}</h1>
+  <p>Send this link privately to this person. It expires in seven days and can be used once. Generating another invitation invalidates this one.</p>
+  <label for="invite-url">Private invitation link</label>
+  <input id="invite-url" readonly value="{{ invitation_url }}">
+  <p class="helptext">Do not post this link in the public repository or a public issue.</p>
+  <a href="{% url 'family' %}">Back to family &rarr;</a>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "exchange/base.html" %}
+{% block content %}
+<section class="hero compact">
+  <p class="eyebrow">{{ current_member.family.name }} &middot; Our holiday tradition</p>
+  <h1>A thoughtful gift.<br>A happy surprise.</h1>
+  <p class="lede">Your exchange, your wish lists, and a little holiday anticipation &mdash; all in one place.</p>
+  {% if current_member.is_organizer %}<a class="button" href="{% url 'create_year' %}">Start a new year</a>{% endif %}
+</section>
+<div class="section-heading"><h2>Your exchanges</h2><a href="{% url 'lists' %}">Update my wish lists &rarr;</a></div>
+<div class="grid">
+{% for year in years %}
+  <article class="card exchange-card">
+    <div class="section-heading"><h2>{{ year.year }}</h2><span class="badge">{% if year.closed %}Complete{% elif year.published_id %}Published{% else %}Awaiting approval{% endif %}</span></div>
+    {% if year.my_assignment %}
+      <p class="eyebrow">You're gifting to</p>
+      <h3 class="recipient">{{ year.my_assignment.recipient.name }}</h3>
+      <p>A little inspiration from their wish lists:</p>
+      <ul class="link-list">
+      {% for list in year.my_assignment.recipient.wish_lists.all %}
+        <li><a href="{{ list.url }}" target="_blank" rel="noopener noreferrer">{{ list.label }} &nearr;</a></li>
+      {% empty %}<li>No wish lists yet. Check back soon.</li>{% endfor %}
+      </ul>
+    {% elif year.my_participation and not year.my_participation.participating %}
+      <h3>Taking this year off</h3><p>You're not included in this year's draw.</p>
+    {% else %}
+      <h3>The surprise is still under wraps</h3>
+      <p>Your recipient will appear here after your organizer approves the draw.</p>
+    {% endif %}
+    {% if not year.closed and year.my_participation %}
+      <form method="post" action="{% url 'participation' year.pk current_member.pk %}">
+        {% csrf_token %}
+        {% if year.my_participation.participating %}
+        <input type="hidden" name="participating" value="no"><button class="secondary">Skip this year</button>
+        {% else %}
+        <input type="hidden" name="participating" value="yes"><button class="secondary">Join this year</button>
+        {% endif %}
+      </form>
+      <p class="helptext">Participation changes automatically redraw the exchange and pause recipient views until approval.</p>
+    {% endif %}
+    {% if current_member.is_organizer %}<a class="organizer-link" href="{% url 'year' year.pk %}">Manage {{ year.year }} &rarr;</a>{% endif %}
+  </article>
+{% empty %}
+  <section class="card"><h3>A new tradition starts here</h3><p>{% if current_member.is_organizer %}Add your family and their relationships, set your rules, then start the first year.{% else %}Your organizer hasn't started an exchange yet. Add your wish lists while you wait.{% endif %}</p></section>
+{% endfor %}
+</div>
+{% endblock %}

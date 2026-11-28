@@ -1,0 +1,16 @@
+{% extends "exchange/base.html" %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">The people who make it special</p><h1>Your family</h1><p>Add people first, then send each person a private, single-use invitation. New members join all open years and trigger approval-required redraws.</p></div>
+<div class="grid two">
+  <section class="card"><h2>Family members</h2>
+    {% for member in members %}
+    <div class="list-row">
+      <div><strong>{{ member.name }}</strong><br><span class="muted">{% if member.is_organizer %}Organizer{% elif member.user_id %}Account connected{% else %}Awaiting invitation{% endif %}</span>
+      {% for list in member.wish_lists.all %}<br><a href="{{ list.url }}" target="_blank" rel="noopener noreferrer">{{ list.label }} &nearr;</a>{% endfor %}</div>
+      {% if not member.user_id %}<form action="{% url 'invite' member.pk %}" method="post">{% csrf_token %}<button class="secondary">Create invite</button></form>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  <section class="card"><h2>Add a family member</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button>Add member</button></form><p class="helptext">Use a recognizable display name. Members without accounts can still participate; they need an invitation to see their recipient and manage lists.</p></section>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "exchange/base.html" %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">A fair draw, your way</p><h1>Relationships &amp; rules</h1><p>Relationships describe your family. Rules decide which relationships exclude a gift pairing. Self-gifting is always excluded.</p></div>
+<div class="notice">Changing a relationship or rule automatically redraws every open year and hides the old assignments until you approve the replacements. Closed years stay unchanged.</div>
+<div class="grid two">
+  <section class="card"><h2>Family relationships</h2>
+    <p class="helptext">Record each pair once. Parent relationships are directional; partner and sibling relationships work in both directions.</p>
+    {% for relationship in relationships %}
+    <div class="list-row"><span>{{ relationship.source }} &middot; {{ relationship.get_kind_display }} &middot; {{ relationship.target }}</span>
+      <form action="{% url 'delete_rule' 'relationship' relationship.pk %}" method="post">{% csrf_token %}<button class="danger text-button">Remove</button></form>
+    </div>
+    {% empty %}<p>No relationships recorded yet.</p>{% endfor %}
+    <hr><h3>Add a relationship</h3>
+    <form method="post">{% csrf_token %}<input type="hidden" name="type" value="relationship">{{ relation_form.as_p }}<button>Add relationship</button></form>
+  </section>
+  <section class="card"><h2>Exclusion rules</h2>
+    {% for rule in rules %}
+    <div class="list-row"><span>{{ rule }}</span><form action="{% url 'delete_rule' 'rule' rule.pk %}" method="post">{% csrf_token %}<button class="danger text-button">Remove</button></form></div>
+    {% empty %}<p>No exclusions yet. Anyone can draw anyone except themselves.</p>{% endfor %}
+    <hr><h3>Add a rule</h3>
+    <form method="post">{% csrf_token %}<input type="hidden" name="type" value="rule">{{ rule_form.as_p }}<button>Add rule</button></form>
+    <p class="helptext">Choose giver and recipient only for a specific-pair exclusion. "Parents do not buy for their children" does not automatically prevent children buying for parents; add the reverse rule if desired.</p>
+  </section>
+</div>
+{% endblock %}

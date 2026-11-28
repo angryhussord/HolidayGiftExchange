@@ -1,0 +1,13 @@
+{% extends "exchange/base.html" %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">Every change, remembered</p><h1>Family change log</h1><p>Participation, rules, draws, approvals, and family account changes. All timestamps are UTC. These records are visible only to organizers.</p></div>
+<section class="card">
+  {% for event in events %}<div class="event"><div class="section-heading"><h3>{{ event.action }}</h3>{% if event.exchange %}<a href="{% url 'year' event.exchange_id %}">{{ event.exchange.year }}</a>{% else %}<span class="badge">Family</span>{% endif %}</div><p>{{ event.created_at|date:"M j, Y H:i" }} UTC &middot; {{ event.actor.username }}</p><pre>{{ event.details }}</pre></div>
+  {% empty %}<p>No changes to show.</p>{% endfor %}
+  <div class="actions">
+    {% if events.has_previous %}<a href="?page={{ events.previous_page_number }}{% if selected_year %}&amp;year={{ selected_year }}{% endif %}">&larr; Newer</a>{% endif %}
+    <span>Page {{ events.number }} of {{ events.paginator.num_pages }}</span>
+    {% if events.has_next %}<a href="?page={{ events.next_page_number }}{% if selected_year %}&amp;year={{ selected_year }}{% endif %}">Older &rarr;</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "exchange/base.html" %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">Organizer workspace</p><h1>{{ year.year }} gift exchange</h1><span class="badge">{% if year.closed %}Closed &middot; frozen{% elif year.draft_id %}Draft &middot; approval needed{% elif year.published_id %}Published{% else %}Blocked &middot; no valid draw{% endif %}</span></div>
+<div class="grid two">
+  <section class="card"><h2>Who's joining?</h2>
+    {% for person in participation %}
+    <div class="list-row"><span><strong>{{ person.member }}</strong><br><span class="muted">{% if person.participating %}Participating{% else %}Skipping{% endif %}</span></span>
+      {% if not year.closed %}<form method="post" action="{% url 'participation' year.pk person.member_id %}">{% csrf_token %}
+        {% if person.participating %}<input type="hidden" name="participating" value="no"><button class="secondary">Skip</button>{% else %}<input type="hidden" name="participating" value="yes"><button class="secondary">Include</button>{% endif %}
+      </form>{% endif %}
+    </div>
+    {% endfor %}
+    <p class="helptext">Every participant gives to one person and receives from one person. Skipping triggers a new draft; no automatic publication.</p>
+  </section>
+  <section class="card">
+    <h2>{% if year.draft_id %}Review the draft{% elif year.published_id %}Approved assignments{% else %}No valid draw{% endif %}</h2>
+    {% if draw %}
+      <div class="table-scroll"><table><thead><tr><th>Giver</th><th>Recipient</th></tr></thead><tbody>
+      {% for assignment in draw.assignments.all %}<tr><td>{{ assignment.giver }}</td><td>{{ assignment.recipient }}</td></tr>{% endfor %}
+      </tbody></table></div>
+      {% if year.draft_id %}<p class="notice">Only organizers can see this draft. Review it before revealing recipients to family members.</p>
+        <form action="{% url 'year_action' year.pk 'publish' %}" method="post">{% csrf_token %}<input type="hidden" name="draw_id" value="{{ draw.pk }}"><button>Approve &amp; publish</button></form>
+      {% endif %}
+    {% else %}
+      <p>There isn't a complete draw satisfying the current exclusions and repeat history. Adjust participation, rules, or the history window and redraw. Rules are never silently relaxed.</p>
+    {% endif %}
+    {% if not year.closed %}
+    <div class="actions">
+      <form action="{% url 'year_action' year.pk 'redraw' %}" method="post">{% csrf_token %}<button class="secondary">Generate another draft</button></form>
+      {% if year.published_id %}<form action="{% url 'year_action' year.pk 'close' %}" method="post">{% csrf_token %}<button class="secondary">Close &amp; freeze year</button></form>{% endif %}
+    </div>
+    <p class="helptext">Redrawing pauses existing recipient views. Closing is final; skip requests and changes to this year are then disabled.</p>
+    {% endif %}
+  </section>
+  <section class="card"><h2>Keep the tradition fresh</h2><p>Exclude recipients from the previous {{ year.avoid_previous_years }} calendar year{{ year.avoid_previous_years|pluralize }}. A zero-year window explicitly allows repeats.</p>
+    {% if not year.closed %}<form action="{% url 'year_action' year.pk 'lookback' %}" method="post">{% csrf_token %}{{ lookback_form.as_p }}<button class="secondary">Update &amp; redraw</button></form>{% endif %}
+    <p class="helptext">Every previously published revision in the window counts, including recipients revealed before a mid-year redraw. Unpublished drafts do not count.</p>
+  </section>
+  <section class="card"><h2>This year's changes</h2>
+    {% for event in events %}<div class="event"><strong>{{ event.action }}</strong><p>{{ event.created_at|date:"M j, Y H:i" }} UTC &middot; {{ event.actor.username }}</p><pre>{{ event.details }}</pre></div>
+    {% empty %}<p>No changes recorded yet.</p>{% endfor %}
+    <a href="{% url 'history' %}?year={{ year.pk }}">Full year change log &rarr;</a>
+  </section>
+</div>
+<section class="card revisions"><h2>Draw revision history</h2><p>Every generated draw is retained. Unapproved drafts are not shown to members or used for next year's repeat exclusions.</p>
+  {% for revision in draws %}
+  <details><summary>Revision {{ revision.pk }} &middot; {{ revision.created_at|date:"M j, Y H:i" }} UTC &middot; {% if revision.published_at %}Published {{ revision.published_at|date:"M j, Y H:i" }} UTC{% else %}Never published{% endif %}</summary>
+    <div class="table-scroll"><table><thead><tr><th>Giver</th><th>Recipient</th></tr></thead><tbody>
+    {% for row in revision.rows %}<tr><td>{{ row.giver }}</td><td>{{ row.recipient }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    <p>History window: {{ revision.snapshot.avoid_previous_years }} calendar years.</p>
+    <ul>{% for rule in revision.snapshot.rules %}<li>{{ rule }}</li>{% empty %}<li>No relationship or pair exclusions.</li>{% endfor %}</ul>
+  </details>
+  {% empty %}<p>No successful draws yet.</p>{% endfor %}
+</section>
+{% endblock %}

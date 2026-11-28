@@ -1,0 +1,5 @@
+{% extends "exchange/base.html" %}
+{% block content %}
+<section class="card narrow"><p class="eyebrow">You're invited</p><h1>Welcome, {{ invited_member.name }}</h1><p>Create your account for {{ invited_member.family.name }}. Your recipient stays private.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Join the family</button></form></section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "exchange/base.html" %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">A little inspiration</p><h1>My wish lists</h1><p>Link Amazon, Elfster, or any other wish list you maintain. Only your organizer and your published gift giver can see these links.</p></div>
+<div class="grid two">
+  <section class="card"><h2>Your lists</h2>
+    {% for list in wish_lists %}
+    <div class="list-row"><a href="{{ list.url }}" target="_blank" rel="noopener noreferrer">{{ list.label }} &nearr;</a>
+      <form action="{% url 'delete_list' list.pk %}" method="post">{% csrf_token %}<button class="danger text-button">Remove</button></form>
+    </div>
+    {% empty %}<p>No lists yet. Add your first one to help your giver find something you'll love.</p>{% endfor %}
+  </section>
+  <section class="card"><h2>Add a wish list</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button>Add list</button></form><p class="helptext">Use an http or https link. We link to lists; we don't access your shopping accounts.</p></section>
+</div>
+{% endblock %}
